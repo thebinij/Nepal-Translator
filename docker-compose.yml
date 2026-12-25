@@ -5,6 +5,8 @@ services:
   models:
     build: ./apps/api
     command: python download_models.py
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
     volumes:
       - ./model-cache:/models
 
@@ -17,6 +19,7 @@ services:
       - "8003:8000"
     environment:
       TRANSLATOR_DEVICE: cpu
+      HF_TOKEN: ${HF_TOKEN:-}
     volumes:
       - ./model-cache:/models
 
