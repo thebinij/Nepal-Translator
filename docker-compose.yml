@@ -1,0 +1,30 @@
+name: nepal-regional-language-translator
+
+services:
+  # Runs once before the API: fetches missing weights into ./model-cache.
+  models:
+    build: ./apps/api
+    command: python download_models.py
+    volumes:
+      - ./model-cache:/models
+
+  api:
+    build: ./apps/api
+    depends_on:
+      models:
+        condition: service_completed_successfully
+    ports:
+      - "8003:8000"
+    environment:
+      TRANSLATOR_DEVICE: cpu
+    volumes:
+      - ./model-cache:/models
+
+  web:
+    build: ./apps/web
+    ports:
+      - "3008:80"
+    environment:
+      TRANSLATOR_API_URL: http://api:8000
+    depends_on:
+      - api
