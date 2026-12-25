@@ -1,7 +1,11 @@
 fastapi>=0.115,<1
 uvicorn>=0.34,<1
-torch>=2.6,<3
+# 2.9+ makes coqui-tts require torchcodec; 2.16 removed torch.jit.script, used by vits_rasa_13.
+torch>=2.6,<2.9
 transformers>=4.52,<5
 sentencepiece>=0.2,<1
 protobuf>=5,<7
 httpx>=0.28,<1
+IndicTransToolkit>=1.1,<2
+piper-tts>=1.9,<2
+coqui-tts>=0.27,<1
