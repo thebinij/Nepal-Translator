@@ -3,8 +3,12 @@ export const DEFAULT_LANGUAGES = {
   mai_Deva: { name: "Maithili", native: "मैथिली", code: "mai" },
   bho_Deva: { name: "Bhojpuri", native: "भोजपुरी", code: "bho" },
   awa_Deva: { name: "Awadhi", native: "अवधी", code: "awa" },
-  mag_Deva: { name: "Magahi", native: "मगही", code: "mag" },
-  sat_Beng: { name: "Santali (Bengali script)", native: "সাঁওতালি", code: "sat" },
+};
+// Shown until the server publishes its model list.
+export const DEFAULT_MODELS = {
+  nllb: { name: "NLLB-200 Distilled 600M", license: "CC BY-NC 4.0",
+    license_url: "https://creativecommons.org/licenses/by-nc/4.0/",
+    commercial_use: false, target_languages: DEFAULT_LANGUAGES },
 };
 export const EXAMPLES = [
   { label: "Greeting", text: "Good morning. How are you?" },
@@ -39,7 +43,7 @@ async function readResponse(response) {
 export async function getStatus(fetcher=fetch,signal) {
   return readResponse(await fetcher("/api/status",{signal}));
 }
-export async function requestTranslation(text,targets,fetcher=fetch,signal) {
+export async function requestTranslation(text,targets,model="nllb",fetcher=fetch,signal) {
   const sentence=text.trim();
   if (!sentence || sentence.length>1000) throw new Error("Enter between 1 and 1,000 characters.");
   if (!targets.length) throw new Error("Select a target language.");
@@ -50,7 +54,7 @@ export async function requestTranslation(text,targets,fetcher=fetch,signal) {
     const batch=targets.slice(i,i+4);
     const data=await readResponse(await fetcher("/api/translate",{
       method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({source:"eng_Latn",text:sentence,targets:batch}),signal
+      body:JSON.stringify({source:"eng_Latn",model,text:sentence,targets:batch}),signal
     }));
     if(data.source && data.source!=="eng_Latn")throw new Error("The server returned an unexpected source language.");
     if(!Array.isArray(data.translations))throw new Error("The API returned an unexpected response.");
